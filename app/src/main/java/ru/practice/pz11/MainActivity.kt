@@ -56,7 +56,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
-import java.time.ZoneOffset
+import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -106,14 +106,12 @@ private fun TaskScreen(storage: TaskStorage) {
             context,
             { _, year, month, day ->
                 val date = LocalDate.of(year, month + 1, day)
-                val start = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
-                val end = date.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
+                val start = date.atTime(9, 0).atZone(ZoneId.systemDefault())
                 val intent = Intent(Intent.ACTION_INSERT)
                     .setDataAndType(CalendarContract.Events.CONTENT_URI, "vnd.android.cursor.dir/event")
                     .putExtra(CalendarContract.Events.TITLE, task.title)
-                    .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
-                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
-                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
+                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start.toInstant().toEpochMilli())
+                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, start.plusHours(1).toInstant().toEpochMilli())
                 try {
                     context.startActivity(intent)
                 } catch (_: ActivityNotFoundException) {
